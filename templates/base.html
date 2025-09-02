@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Facebook Clone{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* Custom Facebook-like styling */
+        :root {
+            --fb-blue: #1877f2;
+            --fb-green: #36a420;
+            --fb-red: #e4626b;
+            --fb-gray: #f0f2f5;
+            --fb-dark-gray: #65676b;
+            --fb-light-gray: #e4e6ea;
+        }
+
+        body {
+            background-color: var(--fb-gray);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background-color: white !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            padding: 0.5rem 1rem;
+        }
+
+        .navbar-brand {
+            color: var(--fb-blue) !important;
+            font-weight: bold;
+            font-size: 2rem;
+        }
+
+        .nav-link {
+            color: var(--fb-dark-gray) !important;
+            font-weight: 500;
+            margin: 0 10px;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--fb-blue) !important;
+            background-color: var(--fb-gray);
+            border-radius: 8px;
+        }
+
+        .nav-link.active {
+            color: var(--fb-blue) !important;
+        }
+
+        /* Search bar */
+        .search-container {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 8px 40px 8px 16px;
+            border: none;
+            border-radius: 20px;
+            background-color: var(--fb-gray);
+            font-size: 15px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--fb-dark-gray);
+        }
+
+        /* Notification badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--fb-red);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-top: 80px;
+            padding: 0;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 80px;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+            background: white;
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 8px 20px;
+            color: var(--fb-dark-gray);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .sidebar-item:hover {
+            background-color: var(--fb-gray);
+            color: var(--fb-dark-gray);
+            text-decoration: none;
+        }
+
+        .sidebar-item i {
+            width: 36px;
+            height: 36px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        /* Content area */
+        .content-area {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,.1);
+        }
+
+        /* Post styling */
+        .post-card {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .post-actions {
+            border-top: 1px solid var(--fb-light-gray);
+            padding-top: 10px;
+            margin-top: 15px;
+        }
+
+        .post-action-btn {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 8px;
+            color: var(--fb-dark-gray);
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .post-action-btn:hover {
+            background-color: var(--fb-gray);
+        }
+
+        .post-action-btn.liked {
+            color: var(--fb-blue);
+        }
+
+        /* Button styling */
+        .btn-primary {
+            background-color: var(--fb-blue);
+            border-color: var(--fb-blue);
+        }
+
+        .btn-success {
+            background-color: var(--fb-green);
+            border-color: var(--fb-green);
+        }
+
+        .btn-outline-primary {
+            color: var(--fb-blue);
+            border-color: var(--fb-blue);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--fb-blue);
+            border-color: var(--fb-blue);
+        }
+
+        /* Form styling */
+        .form-control:focus {
+            border-color: var(--fb-blue);
+            box-shadow: 0 0 0 0.2rem rgba(24, 119, 242, 0.25);
+        }
+
+        /* Messages */
+        .alert {
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* Modal styling */
+        .modal-content {
+            border-radius: 8px;
+            border: none;
+            box-shadow: 0 4px 16px rgba(0,0,0,.15);
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .search-container {
+                width: 200px;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container-fluid">
+            <!-- Logo -->
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fab fa-facebook"></i>
+            </a>
+
+            <!-- Search Bar -->
+            {% if user.is_authenticated %}
+            <div class="search-container d-none d-md-block">
+                <form method="get" action="{% url 'search' %}">
+                    <div class="position-relative">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" name="query" class="search-bar" placeholder="Search Facebook" value="{{ request.GET.query }}">
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Navigation Links -->
+            <div class="navbar-nav ms-auto d-flex flex-row">
+                {% if user.is_authenticated %}
+                    <!-- Home -->
+                    <a class="nav-link" href="{% url 'home' %}" title="Home">
+                        <i class="fas fa-home"></i>
+                    </a>
+                    
+                    <!-- Friends -->
+                    <a class="nav-link position-relative" href="{% url 'friend_requests' %}" title="Friend Requests">
+                        <i class="fas fa-user-friends"></i>
+                        {% if pending_requests_count > 0 %}
+                            <span class="notification-badge">{{ pending_requests_count }}</span>
+                        {% endif %}
+                    </a>
+                    
+                    <!-- Messages -->
+                    <a class="nav-link position-relative" href="{% url 'messages_list' %}" title="Messages">
+                        <i class="fas fa-comments"></i>
+                        {% if unread_messages_count > 0 %}
+                            <span class="notification-badge">{{ unread_messages_count }}</span>
+                        {% endif %}
+                    </a>
+                    
+                    <!-- Notifications -->
+                    <a class="nav-link position-relative" href="{% url 'notifications' %}" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        {% if unread_notifications_count > 0 %}
+                            <span class="notification-badge">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
+                    
+                    <!-- Profile Dropdown -->
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            {% if user.profile.profile_picture %}
+                                <img src="{{ user.profile.profile_picture.url }}" alt="Profile" class="profile-pic" style="width: 28px; height: 28px;">
+                            {% else %}
+                                <i class="fas fa-user-circle"></i>
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'profile' user.username %}">
+                                <i class="fas fa-user me-2"></i>Profile
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'user_settings' %}">
+                                <i class="fas fa-cog me-2"></i>Settings
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a class="nav-link" href="{% url 'login' %}">Login</a>
+                    <a class="nav-link" href="{% url 'register' %}">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid main-content">
+        <div class="row">
+            {% if user.is_authenticated %}
+                <!-- Left Sidebar -->
+                <div class="col-md-3 d-none d-md-block p-0">
+                    <div class="sidebar">
+                        <a href="{% url 'profile' user.username %}" class="sidebar-item">
+                            {% if user.profile.profile_picture %}
+                                <img src="{{ user.profile.profile_picture.url }}" alt="Profile" class="profile-pic me-3" style="width: 36px; height: 36px;">
+                            {% else %}
+                                <i class="fas fa-user-circle"></i>
+                            {% endif %}
+                            {{ user.get_full_name|default:user.username }}
+                        </a>
+                        
+                        <a href="{% url 'friends_list' %}" class="sidebar-item">
+                            <i class="fas fa-user-friends text-primary"></i>
+                            Friends
+                        </a>
+                        
+                        <a href="{% url 'groups_list' %}" class="sidebar-item">
+                            <i class="fas fa-users text-primary"></i>
+                            Groups
+                        </a>
+                        
+                        <a href="{% url 'pages_list' %}" class="sidebar-item">
+                            <i class="fas fa-flag text-warning"></i>
+                            Pages
+                        </a>
+                        
+                        <a href="{% url 'all_photos' %}" class="sidebar-item">
+                            <i class="fas fa-images text-success"></i>
+                            Photos
+                        </a>
+                        
+                        <a href="{% url 'albums_list' %}" class="sidebar-item">
+                            <i class="fas fa-folder text-info"></i>
+                            Albums
+                        </a>
+                        
+                        <hr>
+                        
+                        <div class="px-3">
+                            <h6 class="text-muted">Your Shortcuts</h6>
+                        </div>
+                        
+                        <!-- Recent Groups/Pages can be added here -->
+                    </div>
+                </div>
+                
+                <!-- Main Content Area -->
+                <div class="col-md-6">
+            {% else %}
+                <div class="col-12">
+            {% endif %}
+                    <!-- Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <!-- Page Content -->
+                    {% block content %}{% endblock %}
+                </div>
+            
+            {% if user.is_authenticated %}
+                <!-- Right Sidebar -->
+                <div class="col-md-3 d-none d-md-block">
+                    <div class="content-area p-3">
+                        <h6>Friend Requests</h6>
+                        {% if friend_requests %}
+                            {% for request in friend_requests|slice:":3" %}
+                                <div class="d-flex align-items-center mb-3">
+                                    {% if request.from_user.profile.profile_picture %}
+                                        <img src="{{ request.from_user.profile.profile_picture.url }}" alt="Profile" class="profile-pic me-2">
+                                    {% else %}
+                                        <div class="bg-secondary rounded-circle me-2" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold">{{ request.from_user.get_full_name|default:request.from_user.username }}</div>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'accept_friend_request' request.pk %}" class="btn btn-primary btn-sm">Accept</a>
+                                            <a href="{% url 'decline_friend_request' request.pk %}" class="btn btn-outline-secondary btn-sm">Decline</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            {% if friend_requests.count > 3 %}
+                                <a href="{% url 'friend_requests' %}" class="text-primary">See all friend requests</a>
+                            {% endif %}
+                        {% else %}
+                            <p class="text-muted">No new friend requests</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="content-area p-3 mt-3">
+                        <h6>Online Friends</h6>
+                        <!-- You can add online friends functionality here -->
+                        <p class="text-muted text-center">Coming soon...</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // AJAX for notifications (if needed)
+        {% if user.is_authenticated %}
+        function updateNotificationCount() {
+            fetch('{% url "get_notifications_json" %}')
+                .then(response => response.json())
+                .then(data => {
+                    const badge = document.querySelector('.notification-badge');
+                    if (data.count > 0) {
+                        if (badge) {
+                            badge.textContent = data.count;
+                        }
+                    } else {
+                        if (badge) {
+                            badge.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Update notification count every 30 seconds
+        setInterval(updateNotificationCount, 30000);
+        {% endif %}
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
